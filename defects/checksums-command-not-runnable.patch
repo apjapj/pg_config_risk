@@ -1,0 +1,11 @@
+--- a/pg_config_risk--0.1.0.sql
++++ b/pg_config_risk--0.1.0.sql
+@@ -231,7 +231,7 @@
+        NULL::text),
+       ('data_checksums',
+        'pg_checksums --enable',
+-       true,
++       false,
+        'offline: clean shutdown and full offline cluster scan',
+        'This scans and writes every data file; it cannot repair corruption already present.',
+        NULL::text),
