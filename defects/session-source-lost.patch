@@ -1,0 +1,11 @@
+--- a/pg_config_risk--0.2.0.sql
++++ b/pg_config_risk--0.2.0.sql
+@@ -28,7 +28,7 @@
+ IMMUTABLE
+ SET search_path = pg_catalog, pg_temp
+ AS $fn$
+-  SELECT r.setting, r.value, coalesce(p_source, 'unknown'), r.level, r.risk, r.evidence,
++  SELECT r.setting, r.value, 'default', r.level, r.risk, r.evidence,
+          r.change_kind, r.fix, r.caveat
+     FROM (VALUES
+       ('fsync', 'off', 'corruption',

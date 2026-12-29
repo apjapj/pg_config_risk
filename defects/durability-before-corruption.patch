@@ -1,0 +1,13 @@
+--- a/pg_config_risk--0.2.0.sql
++++ b/pg_config_risk--0.2.0.sql
+@@ -165,8 +165,8 @@
+         (SELECT a.setting FROM pg_catalog.pg_settings a WHERE a.name = 'archive_library')
+       ) b
+      ORDER BY CASE b.level
+-                WHEN 'corruption' THEN 1
+-                WHEN 'durability' THEN 2
++                WHEN 'corruption' THEN 2
++                WHEN 'durability' THEN 1
+                 WHEN 'protection' THEN 3
+                 ELSE 4
+               END,

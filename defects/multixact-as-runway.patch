@@ -1,0 +1,11 @@
+--- a/pg_config_risk--0.2.0.sql
++++ b/pg_config_risk--0.2.0.sql
+@@ -204,7 +204,7 @@
+             LOOP
+               EXECUTE pg_catalog.format('SELECT x.until_date, x.rate_source, x.samples FROM %I.limit_runway_rate($1, $2) x',
+                              v_schema)
+-                 INTO f USING 'xid'::text, pg_catalog.format('database %I', d.d_name);
++                 INTO f USING 'multixact'::text, pg_catalog.format('database %I', d.d_name);
+               -- The database that reaches wraparound first: the soonest projected date, then the
+               -- highest age.
+               IF v_db IS NULL
