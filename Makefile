@@ -1,5 +1,5 @@
 EXTENSION = pg_config_risk
-DATA      = pg_config_risk--0.1.0.sql
+DATA      = pg_config_risk--0.1.0.sql pg_config_risk--0.2.0.sql pg_config_risk--0.1.0--0.2.0.sql
 PGFILEDESC = "pg_config_risk - which setting is putting my data at risk"
 
 PG_CONFIG = pg_config

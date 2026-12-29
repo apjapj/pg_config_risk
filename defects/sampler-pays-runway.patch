@@ -1,0 +1,20 @@
+--- a/pg_config_risk--0.2.0.sql
++++ b/pg_config_risk--0.2.0.sql
+@@ -487,15 +487,8 @@
+ 
+   -- 0.2.0: the row seam directly, not config_risk(), so a sample never pays for the runway lookup.
+   INSERT INTO @extschema@.config_risk_history (sampled_at, setting, value, source, level)
+-  SELECT v_at, b.setting, b.value, b.source, b.level
+-    FROM pg_catalog.pg_settings st
+-    CROSS JOIN LATERAL @extschema@.config_risk_row(
+-      st.name,
+-      st.setting,
+-      st.source,
+-      (SELECT a.setting FROM pg_catalog.pg_settings a WHERE a.name = 'archive_command'),
+-      (SELECT a.setting FROM pg_catalog.pg_settings a WHERE a.name = 'archive_library')
+-    ) b;
++  SELECT v_at, r.setting, r.value, r.source, r.level
++    FROM @extschema@.config_risk() r;
+   GET DIAGNOSTICS v_count = ROW_COUNT;
+ 
+   UPDATE @extschema@.config_risk_snapshot s

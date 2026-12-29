@@ -50,8 +50,8 @@ done
 sharedir=$(pg_config --sharedir)
 [ -f "$sharedir/extension/pg_config_risk.control" ] || {
     echo "  pg_config_risk is not installed in $sharedir; run make install first." >&2; exit 1; }
-[ -f "$sharedir/extension/pg_config_risk--0.1.0.sql" ] || {
-    echo "  pg_config_risk--0.1.0.sql is not installed in $sharedir; run make install first." >&2; exit 1; }
+[ -f "$sharedir/extension/pg_config_risk--0.2.0.sql" ] || {
+    echo "  pg_config_risk--0.2.0.sql is not installed in $sharedir; run make install first." >&2; exit 1; }
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/pg_config_risk-bench.XXXXXX")
 data="$work/data"

@@ -1,0 +1,11 @@
+--- a/pg_config_risk--0.2.0.sql
++++ b/pg_config_risk--0.2.0.sql
+@@ -190,7 +190,7 @@
+         EXCEPTION WHEN others THEN
+           v_parsed := NULL;
+         END;
+-        IF v_parsed IS NULL OR pg_catalog.cardinality(v_parsed) = 0 OR v_parsed OPERATOR(pg_catalog.<) ARRAY[0, 7, 0] THEN
++        IF v_parsed IS NULL OR pg_catalog.cardinality(v_parsed) = 0 OR v_parsed OPERATOR(pg_catalog.<) ARRAY[0, 6, 0] THEN
+           v_state := 'not supported';
+           v_detail := pg_catalog.format('pg_limit_runway %s is older than 0.7.0', v_version);
+         ELSE

@@ -1,0 +1,6 @@
+id=older-sibling-read
+class=diagnose
+found=0.2.0 sibling link review, 2026-12-28
+fixed=0.2.0
+test=test/02_sibling.sql
+detail=Reverses one fixed defect and requires the named test to fail again.

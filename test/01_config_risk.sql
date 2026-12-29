@@ -127,8 +127,8 @@ RESET ROLE;
 -- Moved from 00_install.sql: the stage's object list and the negative family contract.
 SELECT is(
     (SELECT extversion FROM pg_extension WHERE extname = 'pg_config_risk'),
-    '0.1.0',
-    'the skeleton reports version 0.1.0'
+    '0.2.0',
+    'the extension reports version 0.2.0'
 );
 
 SELECT ok(
