@@ -1,5 +1,5 @@
 # pg_config_risk extension
 comment = 'Which setting is putting my data at risk?'
-default_version = '0.1.0'
+default_version = '0.2.0'
 relocatable = false
 trusted = false

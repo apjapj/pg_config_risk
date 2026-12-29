@@ -90,14 +90,17 @@ line, role or session), not the file.
 Installing needs a superuser for `CREATE EXTENSION`; the extension is not trusted. Reading needs no
 special role: values, source and pending_restart are visible. Source file and line are a later
 addition. Functions run with the caller's rights, never `SECURITY DEFINER`, so they show nothing
-the caller cannot already read. A monitoring role gets `EXECUTE` on the readers and
+the caller cannot already read. Every function pins `search_path = pg_catalog, pg_temp` and names
+built-ins with their schema, so objects in the caller's schemas cannot stand in for them; the
+pg_limit_runway call names the sibling's schema explicitly. A monitoring role gets `EXECUTE` on the readers and
 `config_risk_command()`, `SELECT` on `config_risk_snapshot` and `config_risk_history`, and, only if it
 samples, `INSERT, UPDATE` on the snapshot header plus `INSERT` on the history and `EXECUTE` on the
 sampler and pruner. The prune role needs `SELECT (sampled_at)` and `DELETE` on both history tables;
 it can read only `sampled_at`, not the other history columns. The reader and sampler roles also need
 `EXECUTE` on the internal `config_risk_row(...)` seam
 because `config_risk()` calls it with the caller's rights; the Act role needs `EXECUTE` on
-`config_risk_command_row(...)`, and the alerter needs `config_risk()`/`config_risk_row()` plus
+`config_risk_command_row(...)`, and the alerter needs `config_risk_row()` (since 0.2.0 the sampler and
+the senders read the seam directly, not through `config_risk()`) plus
 `SELECT, INSERT` or `SELECT, DELETE` on `config_risk_alert`. The matrix is tested with a role
 with no grants (refused), one with the reader grants, and one sampler without
 the internal row seam (refused with 42501).
@@ -139,17 +142,46 @@ integrity. This tool reads settings, not data.
 All objects are prefixed `config_risk_*`. There is no custom setting; if one is added it is
 `config_risk.<setting>`.
 
-**Optional sibling (not in 0.1.0).** `pg_limit_runway` 0.7.0 or later is the intended sibling. It
-would add the current XID age, the wraparound limit and the projected date to the `autovacuum` and
-`track_counts` setting rows through the documented `limit_runway_findings()` reader. The 0.1.0 SQL
-does not read `pg_extension`, defines no expanded field and has no pair test, so the basic settings
-report is the only report this release ships. This is a planned scalar field on the basic row, not
-the cross-tool view the out-of-scope line declines.
+**Optional sibling (since 0.2.0).** `pg_limit_runway` 0.7.0 or later adds the current XID age, the
+wraparound limit and the projected date to the `autovacuum` and `track_counts` setting rows. This is a
+scalar field on the basic row, not the cross-tool view the out-of-scope line declines. 0.1.0 shipped
+without it.
 
-When the expansion is implemented it follows the family's sibling cooperation contract: detection through
-`pg_extension` by `extname`, the namespace from `extnamespace` joined to `pg_namespace`, and
-`extversion` compared numerically with 0.7.0. The documented function is called read-only with the
-caller's rights; no sibling table is read, nothing is written, and no sibling setting is changed. The
-expanded states are `not installed`, `not supported`, `not established` and a measured value,
-including zero. The suite must then run with `pg_limit_runway` installed, absent and older, on
-PostgreSQL 14 to 19, and the pair joins the family stack when both are released.
+`config_risk()` appends five columns: `runway_state`, `xid_age`, `wraparound_limit`,
+`wraparound_date` and `runway_detail`. They are NULL on every other row. The age is read from
+`pg_database` (`age(datfrozenxid)`, databases that allow connections), the limit is 2^31, and the date
+comes from the sibling's documented `limit_runway_rate('xid', 'database <name>')`, which projects the
+series its sampler records for every database at every sample, long before any threshold. The runway
+is the database that reaches wraparound first: the soonest date, else the highest age. MultiXact
+series are not used. Without a date the detail says why: not sampled yet, one sample so far, or not
+moving. `config_risk_text()` adds one clause to those two sentences unless the sibling is not
+installed, so without it the text is the 0.1.0 text.
+
+**Cost.** The first 0.2.0 draft called `limit_runway_findings()`, which runs every probe the sibling
+has; the 0.2.0 audit (CR-1) measured 13 s against about 15 ms with 2000 serial tables. Now the lookup
+is one catalog scan of `pg_database` and one primary-key lookup in the sibling's history per database,
+run only when one of the two rows is risky and once per `config_risk()` call, so a healthy cluster
+never calls the sibling. `config_risk_sample()`, `config_risk_notify()` and
+`config_risk_notify_resolved()` read the row seam directly and never call it at all; they record and
+alert on the basic risky set, which is all they store.
+
+The lookup lives inside `config_risk()`, so a role granted `config_risk()` needs no new grant.
+Reading the date needs the sibling's own grants (`EXECUTE` on `limit_runway_rate()`, `SELECT` on its
+history, `USAGE` on its schema); without them the two rows say `not established` with the error,
+never a failed report. `config_risk()` changed its return type, so the 0.1.0 to 0.2.0 update drops
+and recreates it. It first refuses, naming them, if user objects such as views depend on it; a grant
+on it is lost, and once the update has recreated the function it prints the `GRANT` statements to
+run again as a `WARNING`. It does not run them, because a grant made inside an extension script
+becomes an initial privilege that `pg_dump` leaves out.
+
+The expansion follows the family's sibling cooperation contract: detection through `pg_extension` by
+`extname`, the namespace from `extnamespace` joined to `pg_namespace`, and `extversion` compared
+numerically with 0.7.0 (the release that documented `limit_runway_rate()`). The documented function
+is called read-only with the caller's rights; no sibling table is read directly, nothing is written,
+and no sibling setting is changed. The expanded states are `not installed`, `not supported`, `not
+established` and a measured value, including zero. `test/02_sibling.sql` runs it absent, older
+(0.6.0), installed (0.7.3, never sampled, dated and sampled once) in a schema whose name needs
+quoting, failing, and unreadable for a role, counts the sibling calls, and asserts that the basic
+columns are identical in every case. CI installs a stand-in with the released reader's signature
+(`test/fixtures/pg_limit_runway_stub`); the same file also runs against a real pg_limit_runway,
+where the stand-in-only cases skip. The pair joins the family stack when both are released.

@@ -2,7 +2,7 @@
 
 **Which setting is putting my data at risk?**
 
-Part of the pg_incident_watch family. Pure SQL, PostgreSQL 14 and later. Status: **0.1.0**, the first public release: Diagnose, Act, Detect and Review.
+Part of the pg_incident_watch family. Pure SQL, PostgreSQL 14 and later. Status: **0.2.0**: Diagnose, Act, Detect and Review, with the optional pg_limit_runway link.
 
 ## What it does
 
@@ -12,9 +12,12 @@ consequence, a PostgreSQL documentation citation, and the one statement or proce
 with the reload or restart need stated. It gives no tuning advice and has no configurable
 thresholds.
 
-The basic report is complete without any sibling. A `pg_limit_runway` expansion of the `autovacuum`
-and `track_counts` rows is planned, not in 0.1.0: the shipped report never reads a sibling. The design
-is in [docs/design.md](docs/design.md).
+The basic report is complete without any sibling. Since 0.2.0, when
+[pg_limit_runway](https://github.com/apjapj/pg_limit_runway) 0.7.0 or later is installed, the
+`autovacuum` and `track_counts` rows also carry the wraparound runway: the transaction ID age of the
+database nearest wraparound, the wraparound limit, and the projected wraparound date from that
+extension's samples (`limit_runway_rate()`). The other rows, and both of those rows without the
+sibling, are unchanged. The design is in [docs/design.md](docs/design.md).
 
 `config_risk()` reads the fixed list from `pg_settings` and returns only the risky settings, worst
 first; `config_risk_text()` says the same in sentences, and `config_risk_command()` returns the

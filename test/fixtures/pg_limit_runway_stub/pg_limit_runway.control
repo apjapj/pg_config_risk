@@ -1,0 +1,7 @@
+# pg_limit_runway test stand-in for pg_config_risk's sibling tests. It is not pg_limit_runway: it
+# keeps only the signature of limit_runway_rate(), the documented reader pg_config_risk calls.
+# ci/repo-hooks.sh never installs it over a real one.
+comment = 'pg_config_risk test stand-in for pg_limit_runway'
+default_version = '0.7.3'
+relocatable = false
+trusted = false
