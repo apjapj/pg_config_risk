@@ -2,6 +2,8 @@
 
 **Which setting is putting my data at risk?**
 
+![Terminal output of pg_config_risk on PostgreSQL 18: fsync, synchronous_commit and autovacuum turned off, ranked corruption, durability and protection, each with the ALTER SYSTEM fix and what applying it takes.](https://github.com/apjapj/pg_incident_watch/raw/main/images/pg_config_risk.png)
+
 Part of the pg_incident_watch family. Pure SQL, PostgreSQL 14 and later. Status: **0.2.0**: Diagnose, Act, Detect and Review, with the optional pg_limit_runway link.
 
 ## What it does
